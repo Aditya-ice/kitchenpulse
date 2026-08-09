@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>KitchenPulse — Live Ops Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root { --navy:#1f3a5f; --gold:#b8860b; --bg:#f4f5f7; --crit:#c0392b; --warn:#b8860b; --info:#2d7d46; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:#222; }
+  header { background:var(--navy); color:#fff; padding:18px 28px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { margin:0; font-size:20px; letter-spacing:.3px; }
+  header .sub { font-size:12px; opacity:.8; }
+  main { max-width:980px; margin:0 auto; padding:24px; }
+  .composer { background:#fff; border-radius:10px; padding:16px; margin-bottom:22px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .composer textarea { width:100%; min-height:56px; border:1px solid #ddd; border-radius:8px; padding:10px; font-size:14px; resize:vertical; }
+  .composer .row { display:flex; gap:10px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+  .composer button { background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-size:13px; cursor:pointer; }
+  .composer button:hover { opacity:.9; }
+  .chan { font-size:12px; color:#555; display:flex; align-items:center; gap:4px; }
+  .samples { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .sample-btn { font-size:11px; background:#eef1f5; color:#1f3a5f; border:1px solid #dbe1ea; border-radius:14px; padding:5px 12px; cursor:pointer; }
+  .sample-btn:hover { background:#e2e8f1; }
+  .cards { display:flex; flex-direction:column; gap:14px; }
+  .card { background:#fff; border-radius:10px; padding:16px 18px; box-shadow:0 1px 3px rgba(0,0,0,.08); border-left:6px solid #ccc; }
+  .card.critical { border-left-color:var(--crit); }
+  .card.warning { border-left-color:var(--warn); }
+  .card.info { border-left-color:var(--info); }
+  .card.resolved { opacity:.55; }
+  .card-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .card-top-left { display:flex; align-items:center; gap:8px; }
+  .type-tag { font-size:11px; color:#888; text-transform:uppercase; letter-spacing:.3px; }
+  .title { font-weight:600; font-size:15px; margin-top:2px; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:12px; color:#fff; text-transform:uppercase; }
+  .badge.critical { background:var(--crit); }
+  .badge.warning { background:var(--warn); }
+  .badge.info { background:var(--info); }
+  .transcript { font-style:italic; color:#444; margin:8px 0; }
+  .section-title { font-size:11px; text-transform:uppercase; color:#888; margin:10px 0 4px; letter-spacing:.4px; }
+  .guest { font-size:13px; padding:2px 0; }
+  .vip { color:var(--gold); font-weight:600; }
+  .suggestion { font-size:13px; background:#f8f6ef; padding:8px 10px; border-radius:6px; margin-bottom:6px; }
+  .nearby { font-size:13px; background:#eef3f8; padding:8px 10px; border-radius:6px; margin-top:6px; }
+  .meta { font-size:11px; color:#999; margin-top:8px; }
+  .resolve-btn { margin-top:10px; font-size:12px; background:#eee; color:#333; border:1px solid #ccc; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  .empty { text-align:center; color:#999; padding:40px 0; }
+  .pill { display:inline-block; font-size:11px; background:#f1f1f1; border-radius:10px; padding:2px 8px; margin:2px 4px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>KitchenPulse</h1>
+    <div class="sub">Live ops dashboard — hotel restaurant, front &amp; back of house</div>
+  </div>
+  <div class="sub" id="clock"></div>
+</header>
+<main>
+  <div class="composer">
+    <div class="section-title">Simulate a kiosk voice memo (text stands in for the mic in this demo)</div>
+    <textarea id="memo" placeholder="e.g. table for 4, celebrating an anniversary"></textarea>
+    <div class="row">
+      <label class="chan"><input type="checkbox" checked disabled /> dashboard (always on)</label>
+      <label class="chan"><input type="checkbox" id="chan-slack" /> Slack</label>
+      <label class="chan"><input type="checkbox" id="chan-email" /> Email</label>
+      <label class="chan"><input type="checkbox" id="chan-sms" /> SMS</label>
+      <button onclick="submitMemo()">Send memo</button>
+    </div>
+    <div class="samples">
+      <button class="sample-btn" onclick="fillAndSend('Table for 4, no dietary restrictions, celebrating an anniversary.')">🪑 Seating</button>
+      <button class="sample-btn" onclick="fillAndSend('Table 5 wants something light and gluten free.')">🍽️ Dish suggestion</button>
+      <button class="sample-btn" onclick="fillAndSend('Table 9 has been waiting 25 minutes on their mains.')">⏱️ Pacing check</button>
+      <button class="sample-btn" onclick="fillAndSend('Table 9 mains just came out.')">✅ Course served</button>
+      <button class="sample-btn" onclick="fillAndSend('We are completely out of salmon, none left in the walk-in.')">🚨 Kitchen shortage</button>
+    </div>
+  </div>
+
+  <div class="section-title">Alerts</div>
+  <div class="cards" id="cards"><div class="empty">No alerts yet.</div></div>
+</main>
+
+<script>
+const API_BASE = "";
+
+const TYPE_LABELS = {
+  seating: "Seating",
+  dish_suggestion: "Dish suggestion",
+  course_timing: "Course pacing",
+  shortage: "Kitchen shortage",
+  unclassified: "Unclassified",
+};
+
+function tick() {
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+}
+setInterval(tick, 1000); tick();
+
+function fillAndSend(text) {
+  document.getElementById("memo").value = text;
+  submitMemo();
+}
+
+async function submitMemo() {
+  const transcript = document.getElementById("memo").value.trim();
+  if (!transcript) return;
+  const channels = ["dashboard"];
+  if (document.getElementById("chan-slack").checked) channels.push("slack");
+  if (document.getElementById("chan-email").checked) channels.push("email");
+  if (document.getElementById("chan-sms").checked) channels.push("sms");
+
+  await fetch(`${API_BASE}/voice-memo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ transcript, channels }),
+  });
+  document.getElementById("memo").value = "";
+  loadAlerts();
+}
+
+async function resolveAlert(id) {
+  await fetch(`${API_BASE}/alerts/${id}/resolve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ resolution: "Acknowledged from dashboard" }),
+  });
+  loadAlerts();
+}
+
+function renderSuggestions(card) {
+  if (!card.suggestions || !card.suggestions.length) return "";
+  return `<div class="section-title">Suggestions</div>` + card.suggestions.map(s =>
+    `<div class="suggestion"><strong>${s.label}</strong>${s.detail ? " — " + s.detail : ""} <span class="meta">(${s.source})</span></div>`
+  ).join("");
+}
+
+function renderNearby(card) {
+  if (!card.nearby_options) return "";
+  return `<div class="section-title">Guest fallback — nearby options (${card.nearby_options.source})</div><div class="nearby">` +
+    card.nearby_options.options.map(o => `<div><strong>${o.name}</strong> (${o.distance}) — ${o.note}</div>`).join("") + `</div>`;
+}
+
+function renderTypeDetails(card) {
+  const d = card.details || {};
+  if (card.type === "seating") {
+    const assigned = d.assigned_table
+      ? `Assigned table <strong>${d.assigned_table.table_id}</strong> (${d.assigned_table.section}, seats ${d.assigned_table.capacity})`
+      : `<span style="color:var(--crit)">No table available right now</span>`;
+    const pills = (d.dietary || []).map(t => `<span class="pill">${t}</span>`).join("");
+    return `<div>${assigned}</div><div>${d.occasion ? `<span class="pill">${d.occasion}</span>` : ""}${pills}</div>`;
+  }
+  if (card.type === "dish_suggestion") {
+    const matches = (d.matches || []).map(m => `<span class="pill">${m.name} (${m.course})</span>`).join("");
+    return `<div class="section-title">Matches</div><div>${matches || "No menu matches found"}</div>`;
+  }
+  if (card.type === "course_timing") {
+    const line = d.table_id
+      ? `Table <strong>${d.table_id}</strong>${d.guest_name ? " — " + d.guest_name : ""}: currently on <strong>${d.current_course || "n/a"}</strong>, elapsed ${d.elapsed_minutes ?? "n/a"} min`
+      : "Couldn't match a seated table";
+    return `<div>${line}</div>`;
+  }
+  if (card.type === "shortage") {
+    const dishes = (d.affected_dishes || []).map(x => x.name).join(", ") || "no menu matches";
+    const guests = (d.affected_guests || []).map(g =>
+      `<div class="guest">${g.vip ? '<span class="vip">★ VIP</span> ' : ''}${g.guest_name} — table ${g.table}${g.room ? ", room " + g.room : ""} (${g.affected_portions} portion${g.affected_portions>1?'s':''})</div>`
+    ).join("");
+    return `<div class="section-title">Affected dishes</div><div>${dishes}</div>` +
+      (guests ? `<div class="section-title">Affected guests</div>${guests}` : "");
+  }
+  return `<div class="meta">${d.note || ""}</div>`;
+}
+
+function renderCard(card) {
+  const resolvedClass = card.status === "resolved" ? " resolved" : "";
+  const resolveBtn = card.status === "open"
+    ? `<button class="resolve-btn" onclick="resolveAlert('${card.id}')">Mark resolved</button>`
+    : `<span class="meta">Resolved${card.resolution ? ": " + card.resolution : ""}</span>`;
+
+  return `
+    <div class="card ${card.severity}${resolvedClass}">
+      <div class="card-top">
+        <div class="card-top-left">
+          <span class="type-tag">${TYPE_LABELS[card.type] || card.type}</span>
+        </div>
+        <div>
+          <span class="badge ${card.severity}">${card.severity}</span>
+          <span class="meta">${new Date(card.created_at).toLocaleTimeString()}</span>
+        </div>
+      </div>
+      <div class="title">${card.title}</div>
+      <div class="transcript">"${card.transcript}"</div>
+      ${renderTypeDetails(card)}
+      ${renderSuggestions(card)}
+      ${renderNearby(card)}
+      ${resolveBtn}
+    </div>`;
+}
+
+async function loadAlerts() {
+  const res = await fetch(`${API_BASE}/alerts`);
+  const alerts = await res.json();
+  const container = document.getElementById("cards");
+  container.innerHTML = alerts.length ? alerts.map(renderCard).join("") : '<div class="empty">No alerts yet.</div>';
+}
+
+loadAlerts();
+setInterval(loadAlerts, 4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+  {"table_id": "T1", "section": "main", "capacity": 2, "status": "open"},
+  {"table_id": "T2", "section": "main", "capacity": 2, "status": "open"},
+  {"table_id": "T3", "section": "main", "capacity": 2, "status": "occupied", "reservation_id": "r3"},
+  {"table_id": "T5", "section": "main", "capacity": 2, "status": "occupied", "reservation_id": "r1"},
+  {"table_id": "T6", "section": "patio", "capacity": 4, "status": "open"},
+  {"table_id": "T9", "section": "main", "capacity": 4, "status": "occupied", "reservation_id": "r4"},
+  {"table_id": "T12", "section": "private", "capacity": 8, "status": "occupied", "reservation_id": "r2"},
+  {"table_id": "T14", "section": "patio", "capacity": 6, "status": "open"}
+]

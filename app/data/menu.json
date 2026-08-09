@@ -1,0 +1,66 @@
+[
+  {
+    "id": "d1",
+    "name": "Root Vegetable Puree",
+    "course": "appetizer",
+    "tags": ["vegetarian", "gluten_free", "light"],
+    "avg_prep_minutes": 8,
+    "ingredients": ["carrot", "parsnip", "butter", "cream"]
+  },
+  {
+    "id": "d2",
+    "name": "Chef's Tasting Menu - Course 3 (Glazed Duck)",
+    "course": "main",
+    "tags": ["gluten_free", "rich"],
+    "avg_prep_minutes": 22,
+    "ingredients": ["carrot", "duck breast", "thyme"]
+  },
+  {
+    "id": "d3",
+    "name": "Glazed Carrot Salad",
+    "course": "appetizer",
+    "tags": ["vegetarian", "gluten_free", "light"],
+    "avg_prep_minutes": 10,
+    "ingredients": ["carrot", "arugula", "goat cheese", "walnut"]
+  },
+  {
+    "id": "d4",
+    "name": "Grilled Salmon",
+    "course": "main",
+    "tags": ["gluten_free", "light", "pescatarian"],
+    "avg_prep_minutes": 18,
+    "ingredients": ["salmon", "lemon", "asparagus"]
+  },
+  {
+    "id": "d5",
+    "name": "Classic Beef Bourguignon",
+    "course": "main",
+    "tags": ["rich"],
+    "avg_prep_minutes": 20,
+    "ingredients": ["beef", "carrot", "red wine", "pearl onion"]
+  },
+  {
+    "id": "d6",
+    "name": "Wild Mushroom Risotto",
+    "course": "main",
+    "tags": ["vegetarian", "gluten_free", "rich"],
+    "avg_prep_minutes": 20,
+    "ingredients": ["mushroom", "arborio rice", "parmesan", "butter"]
+  },
+  {
+    "id": "d7",
+    "name": "Chocolate Fondant",
+    "course": "dessert",
+    "tags": ["vegetarian", "rich"],
+    "avg_prep_minutes": 15,
+    "ingredients": ["chocolate", "butter", "egg", "sugar"]
+  },
+  {
+    "id": "d8",
+    "name": "Citrus Sorbet",
+    "course": "dessert",
+    "tags": ["vegan", "gluten_free", "light"],
+    "avg_prep_minutes": 4,
+    "ingredients": ["lemon", "orange", "sugar"]
+  }
+]

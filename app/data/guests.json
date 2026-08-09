@@ -1,0 +1,42 @@
+[
+  {
+    "reservation_id": "r1",
+    "guest_name": "A. Whitfield",
+    "room": "412",
+    "party_size": 2,
+    "table": "T5",
+    "time": "19:00",
+    "vip": true,
+    "pre_ordered_dishes": ["d2", "d2"]
+  },
+  {
+    "reservation_id": "r2",
+    "guest_name": "The Marlowe Group",
+    "room": null,
+    "party_size": 8,
+    "table": "T12",
+    "time": "19:30",
+    "vip": false,
+    "pre_ordered_dishes": ["d2", "d2", "d2", "d2", "d2", "d2", "d2", "d2"]
+  },
+  {
+    "reservation_id": "r3",
+    "guest_name": "J. Nakamura",
+    "room": "208",
+    "party_size": 2,
+    "table": "T3",
+    "time": "20:00",
+    "vip": false,
+    "pre_ordered_dishes": ["d3", "d4"]
+  },
+  {
+    "reservation_id": "r4",
+    "guest_name": "Walk-in",
+    "room": null,
+    "party_size": 4,
+    "table": "T9",
+    "time": "20:15",
+    "vip": false,
+    "pre_ordered_dishes": ["d4", "d4", "d4", "d4"]
+  }
+]
