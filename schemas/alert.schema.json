@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kitchenpulse.dev/schemas/alert.json",
+  "title": "Alert",
+  "type": "object",
+  "required": ["id", "created_at", "status", "type", "title", "severity", "transcript", "transcript_source", "details", "suggestions"],
+  "properties": {
+    "id": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["open", "resolved"] },
+    "type": {
+      "enum": [
+        "seating",
+        "dish_suggestion",
+        "course_timing",
+        "shortage",
+        "allergen_flag",
+        "ticket_note",
+        "unclassified"
+      ]
+    },
+    "title": { "type": "string" },
+    "severity": { "enum": ["info", "warning", "critical"] },
+    "transcript": { "type": "string" },
+    "transcript_source": { "type": "string" },
+    "details": { "type": "object" },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "source"],
+        "properties": {
+          "label": { "type": "string" },
+          "detail": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "nearby_options": {
+      "type": ["object", "null"],
+      "properties": {
+        "source": { "type": "string" },
+        "options": { "type": "array" },
+        "note": { "type": "string" }
+      }
+    },
+    "resolution": { "type": "string" }
+  }
+}

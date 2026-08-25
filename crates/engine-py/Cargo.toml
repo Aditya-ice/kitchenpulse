@@ -1,0 +1,13 @@
+[package]
+name = "kitchenpulse-engine-py"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "kitchenpulse_engine"
+crate-type = ["cdylib"]
+
+[dependencies]
+kitchenpulse-engine = { path = "../engine" }
+pyo3 = { version = "0.23", features = ["extension-module"] }
+serde_json = "1"

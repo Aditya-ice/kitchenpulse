@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kitchenpulse.dev/schemas/floor-state.json",
+  "title": "FloorState",
+  "type": "object",
+  "required": ["tables", "unavailable_dish_ids", "pacing_threshold_minutes"],
+  "properties": {
+    "tables": {
+      "type": "array",
+      "items": { "$ref": "./table.schema.json" }
+    },
+    "unavailable_dish_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "pacing_threshold_minutes": { "type": "number" }
+  }
+}

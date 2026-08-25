@@ -1,77 +1,85 @@
 # KitchenPulse
 
-Voice-first operations copilot for a hotel restaurant. Full design rationale is in `KitchenPulse_Architecture.docx` (in the outputs folder, one level up). This is the working prototype scaffold.
+Voice-first operations copilot for a hotel restaurant — now a **multi-language monorepo**:
 
-## What it does
+| Layer | Language | Role |
+|-------|----------|------|
+| **Engine** | Rust | Seating, pacing, 86-list, SQLite persistence, alert log |
+| **Orchestrator** | Python | FastAPI, STT, optional LLM NLU, Tavily/Stay22/Slack |
+| **Web console** | TypeScript | React dashboard, WebSocket live feed, floor map |
+| **Native host app** | Swift | macOS menu bar + floor/alerts, notifications |
 
-A staff member speaks (or types, in demo mode) a memo like "we're running low on carrots." The system:
+Every external integration still has a mock/fallback path — the whole pipeline runs with **zero API keys**.
 
-1. Transcribes it (ElevenLabs, with a text-fallback so the demo never depends on a live mic/key).
-2. Extracts the ingredient + severity.
-3. Looks up every affected dish (mock menu/recipe data) and every affected guest reservation (mock hotel PMS data).
-4. Gets a real-time substitution suggestion (Tavily).
-5. If the disruption is big enough (VIP affected, or 6+ portions), pulls a "nearby options" card for the guests (Stay22).
-6. Saves the alert to the live dashboard, and optionally mirrors it to Slack/email/SMS.
-
-Every external integration has a working mock/fallback path, so the whole pipeline runs with **zero API keys**. Drop real keys into `.env` (copy from `.env.example`) to switch each piece over to the live sponsor API.
-
-## Quick start — no server, no keys
+## Quick start — terminal demo (no server)
 
 ```bash
-cd kitchenpulse
-pip install -r requirements.txt --break-system-packages   # or use a venv
-python demo/run_demo.py
+pip install -r requirements.txt
+python3 -m maturin build --release --manifest-path crates/engine-py/Cargo.toml --out /tmp/wheels
+pip install /tmp/wheels/*.whl
+PYTHONPATH=services/api KITCHENPULSE_DB=:memory: python demo/run_demo.py
 ```
 
-This runs three sample memos straight through the pipeline and prints the resulting alerts to the terminal.
-
-## Full app (dashboard + API)
+## Full stack (API + web dashboard)
 
 ```bash
-cd kitchenpulse
-cp .env.example .env        # fill in whatever sponsor keys you've redeemed
-pip install -r requirements.txt --break-system-packages
-uvicorn app.main:app --reload --port 8000
+# Build Rust PyO3 extension + web UI
+python3 -m maturin build --release --manifest-path crates/engine-py/Cargo.toml --out /tmp/wheels && pip install /tmp/wheels/*.whl
+cd apps/web && npm install && npm run build && cd ../..
+
+cp .env.example .env   # optional sponsor keys
+PYTHONPATH=services/api uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Then open `http://localhost:8000` — that's the live dashboard. Type a memo in the composer box, tick any extra alert channels, hit "Send memo," and watch the alert card appear (and Tavily/Stay22 sections populate if a severe/high-impact memo is sent).
+Open **http://127.0.0.1:8000** — React dashboard with live WebSocket updates and floor map.
 
-### API
+## Rust engine CLI
 
-- `POST /voice-memo` — `{"transcript": "...", "channels": ["dashboard","slack"]}` (or `audio_base64` instead of/with `transcript`)
+```bash
+cargo run -p kitchenpulse-engine -- replay --memos demo/memos.json
+cargo run -p kitchenpulse-engine -- floor
+```
+
+## macOS native app
+
+See [apps/macos/README.md](apps/macos/README.md). Requires macOS 14+ and Xcode/Swift 5.9.
+
+```bash
+cd apps/macos/KitchenPulse && swift build -c release
+```
+
+## API
+
+- `POST /voice-memo` — `{"transcript": "...", "channels": ["dashboard"]}` (or `audio_base64`)
 - `GET /alerts` — all alerts, newest first
+- `GET /floor` — table occupancy + 86 list
 - `POST /alerts/{id}/resolve` — `{"resolution": "..."}`
+- `WS /ws` — snapshot + live alert/floor updates
 
-## Try these memos in the dashboard
+## NLU modes
 
-- `we're down to our last two pounds of carrots` → warning, affects the tasting menu + carrot salad + bourguignon, substitution suggestion appears.
-- `we are completely out of salmon, none left in the walk-in` → critical, escalates because 4 salmon portions are booked for one table, Stay22 nearby-options card appears.
-- `just a heads up, we're getting low on lemons but it's not urgent` → lemon isn't in the tracked ingredient list yet (see `app/data/menu.json` to extend it) — a good example of the extraction returning nothing and the system staying quiet rather than guessing.
+Set in `.env`:
+
+- `KITCHENPULSE_NLU=keywords` (default) — Rust keyword classifier, zero keys
+- `KITCHENPULSE_NLU=llm` — OpenAI-compatible JSON extractor, falls back to keywords if no key
 
 ## Project layout
 
 ```
 kitchenpulse/
-  app/
-    main.py                  FastAPI app: /voice-memo, /alerts, /alerts/{id}/resolve
-    processor.py              extraction + dish/guest cross-reference + alert assembly
-    alerts_store.py           in-memory store + Slack/email/SMS dispatch
-    config.py                 env var loading, escalation thresholds
-    integrations/
-      elevenlabs_client.py    transcription (+ text fallback)
-      tavily_client.py        substitution search (+ local fallback table)
-      stay22_client.py        nearby-options lookup (+ static fallback)
-    data/
-      menu.json               mock recipe graph (dish -> ingredients)
-      guests.json              mock hotel PMS (reservations -> pre-ordered dishes, VIP flag)
-  dashboard/
-    index.html                live ops dashboard (polls /alerts every 4s)
-  demo/
-    run_demo.py                terminal-only pipeline test, no server needed
+  schemas/              JSON Schema (Alert, Table, FloorState, Intent)
+  fixtures/             menu.json, guests.json, tables.json
+  crates/engine/        Rust core + SQLite + CLI
+  crates/engine-py/     PyO3 bindings for Python
+  services/api/         FastAPI orchestrator
+  apps/web/             Vite + React dashboard
+  apps/macos/           SwiftUI macOS app
+  demo/                 Terminal demo + memo replay JSON
 ```
 
-## Known gaps (see architecture doc §7 for the full "real vs. mocked" list)
+## Try these memos
 
-- `app/data/menu.json` and `guests.json` are hand-written sample data, not a real POS/PMS feed.
-- Extraction is keyword-based, not an LLM — reliable for the demo, but only recognizes ingredients already listed in `menu.json`.
-- Stay22 and ElevenLabs endpoint paths/model ids are best-effort based on public docs as of this writing — re-check against current docs before a live demo with real keys.
+- `we're down to our last two pounds of carrots` → warning, substitution suggestion
+- `we are completely out of salmon, none left in the walk-in` → critical, Stay22 card
+- `Table 9 has been waiting 25 minutes on their mains` → pacing alert
+- `Table for 4, celebrating an anniversary` → patio seating suggestion
