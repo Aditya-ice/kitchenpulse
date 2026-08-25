@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kitchenpulse.dev/schemas/voice-memo.json",
+  "title": "VoiceMemo",
+  "type": "object",
+  "properties": {
+    "transcript": { "type": "string" },
+    "audio_base64": { "type": "string" },
+    "channels": {
+      "type": "array",
+      "items": { "enum": ["dashboard", "slack", "email", "sms"] },
+      "default": ["dashboard"]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "kitchenpulse-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic KitchenPulse floor, seating, pacing, and 86 engine"
+
+[lib]
+name = "kitchenpulse_engine"
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "kitchenpulse-engine"
+path = "src/bin/cli.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "=4.5.23", features = ["derive"] }
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+uniffi = { version = "0.28", optional = true }
+uuid = { version = "=1.11.0", features = ["v4"] }
+
+[features]
+default = []
+ffi = ["dep:uniffi"]
+
+[dev-dependencies]
+tempfile = "=3.13.0"

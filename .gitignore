@@ -6,3 +6,11 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+target/
+node_modules/
+*.db
+.python-version
+apps/web/dist
+crates/engine-py/*.so
+**/.swiftpm/
+**/.build/

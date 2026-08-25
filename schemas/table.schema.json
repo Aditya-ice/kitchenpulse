@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kitchenpulse.dev/schemas/table.json",
+  "title": "Table",
+  "type": "object",
+  "required": ["table_id", "section", "capacity", "status"],
+  "properties": {
+    "table_id": { "type": "string" },
+    "section": { "type": "string" },
+    "capacity": { "type": "integer" },
+    "status": { "enum": ["open", "occupied"] },
+    "reservation_id": { "type": ["string", "null"] },
+    "guest_name": { "type": ["string", "null"] },
+    "party_size": { "type": ["integer", "null"] },
+    "occasion": { "type": ["string", "null"] },
+    "dietary": { "type": "array", "items": { "type": "string" } },
+    "current_course": { "type": ["string", "null"] },
+    "course_started_at": { "type": ["string", "null"] },
+    "elapsed_minutes": { "type": ["number", "null"] },
+    "pacing_alert": { "type": "boolean" }
+  }
+}

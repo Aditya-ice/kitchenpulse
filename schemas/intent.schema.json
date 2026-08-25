@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kitchenpulse.dev/schemas/intent.json",
+  "title": "ClassifiedIntent",
+  "type": "object",
+  "required": ["intent"],
+  "properties": {
+    "intent": {
+      "enum": [
+        "seating",
+        "dish_suggestion",
+        "course_timing",
+        "shortage",
+        "allergen_flag",
+        "ticket_note",
+        "unclassified"
+      ]
+    },
+    "ingredient": { "type": ["string", "null"] },
+    "severity": { "enum": ["info", "warning", "critical"] },
+    "table_id": { "type": ["string", "null"] },
+    "party_size": { "type": ["integer", "null"] },
+    "occasion": { "type": ["string", "null"] },
+    "dietary": { "type": "array", "items": { "type": "string" } },
+    "mood_tags": { "type": "array", "items": { "type": "string" } },
+    "course": { "type": ["string", "null"] },
+    "wait_minutes": { "type": ["number", "null"] },
+    "just_served": { "type": "boolean" },
+    "note": { "type": ["string", "null"] }
+  }
+}
